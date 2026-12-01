@@ -1,5 +1,5 @@
-const VER = 'cepv-1796165333';
-const CORE = ['./', 'index.html', 'app.js?v=1796165333', 'th.js?v=1796165333', 'th2.js?v=1796165333', 'hairline.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const VER = 'cepv-1796166096';
+const CORE = ['./', 'index.html', 'app.js?v=1796166096', 'th.js?v=1796166096', 'th2.js?v=1796166096', 'hairline.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VER).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('cepv-') && k !== VER).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
