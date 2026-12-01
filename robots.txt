@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ethan-collage-eg.github.io/sitemap.xml
