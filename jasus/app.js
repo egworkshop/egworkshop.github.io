@@ -68,6 +68,7 @@
   var me = { pid: null, name: '', isHost: false, code: '' };
   var peer = null;
   var connToHost = null;
+  var joined = false;          // true only after join-ok; watchdog waits for approval silently
   var lastFromHost = 0;       // last time we heard anything from host
   var S = null;               // latest state mirror from host
   var myRole = null;          // {category, word|null, packName}
@@ -159,10 +160,14 @@
             return;
           }
         }
-        // new join needs host approval
-        H.pending = H.pending.filter(function (p) { return p.conn.open; });
+        // new join needs host approval (dedupe by remote peer id: same phone retrying)
+        H.pending = H.pending.filter(function (p) { return p.conn.open && p.conn.peer !== conn.peer; });
+        for (var i2 = 0; i2 < H.players.length; i2++) {
+          var c2 = H.conns[H.players[i2].pid];
+          if (c2 && c2.peer === conn.peer) { try { conn.send({ t: 'join-ok', pid: H.players[i2].pid, code: me.code }); } catch (e) {} return; }
+        }
         if (H.pending.length >= 3) { try { conn.send({ t: 'join-no', reason: 'جرب تاني' }); } catch (e) {} return; }
-        H.pending.push({ pid: mkId(), name: name, conn: conn });
+        H.pending.push({ pid: mkId(), name: name, conn: conn, ts: Date.now() });
         showApproval();
         return;
       }
@@ -206,6 +211,8 @@
   }
 
   function showApproval() {
+    // drop stale/closed pending entries
+    H.pending = H.pending.filter(function (p) { return p.conn.open && Date.now() - (p.ts || 0) < 120000; });
     var p = H.pending[0];
     if (!p) { hide('toast'); return; }
     setText('toastName', p.name + ' عايز يدخل اللعبة');
@@ -213,6 +220,7 @@
   }
   $('toastOk').addEventListener('click', function () {
     var p = H.pending.shift();
+    while (p && !p.conn.open) p = H.pending.shift(); // skip entries whose phone already left
     if (p) {
       if (H.players.filter(function (x) { return x.connected; }).length >= MAX_PLAYERS) {
         try { p.conn.send({ t: 'join-no', reason: 'الغرفة مليانة (4)' }); } catch (e) {}
@@ -221,6 +229,8 @@
         H.players.push({ pid: p.pid, name: p.name, score: 0, connected: true });
         H.conns[p.pid] = p.conn; p.conn._jasusPid = p.pid;
         try { p.conn.send({ t: 'join-ok', pid: p.pid, code: me.code }); } catch (e) {}
+        // close any leftover pending entries from the same phone (retries before approval)
+        H.pending = H.pending.filter(function (x) { if (x.conn.peer === p.conn.peer) { try { x.conn.close(); } catch (e) {} return false; } return true; });
         hBroadcast(); hSave();
       }
     }
@@ -228,6 +238,7 @@
   });
   $('toastNo').addEventListener('click', function () {
     var p = H.pending.shift();
+    while (p && !p.conn.open) p = H.pending.shift();
     if (p) { try { p.conn.send({ t: 'join-no', reason: 'الهوست رفض' }); } catch (e) {} try { p.conn.close(); } catch (e) {} }
     showApproval();
   });
@@ -431,6 +442,7 @@
 
   function connectToHost(rejoin) {
     if (!peer || peer.destroyed) return;
+    if (connToHost) { try { connToHost.close(); } catch (e) {} connToHost = null; }
     var c = peer.connect(HOST_PREFIX + me.code, { reliable: true });
     connToHost = c;
     c.on('open', function () {
@@ -461,7 +473,7 @@
     pingInt = setInterval(function () {
       if (connToHost && connToHost.open) {
         try { connToHost.send({ t: 'ping' }); } catch (e) {}
-        if (Date.now() - lastFromHost > 15000) onHostLost();
+        if (joined && Date.now() - lastFromHost > 15000) onHostLost();
       }
     }, 5000);
   }
@@ -478,6 +490,7 @@
       case 'pong': return;
       case 'join-ok':
         me.pid = msg.pid; me.code = msg.code || me.code;
+        joined = true;
         lsSet('jasus-player', { pid: me.pid, name: me.name, code: me.code });
         stopReconnect();
         go('scr-lobby'); renderLobby();
