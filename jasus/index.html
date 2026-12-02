@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com; img-src 'self' data:; object-src 'none'; base-uri 'none'">
+<meta name="theme-color" content="#101018">
+<title>مين الجاسوس 🕵️</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#101018;--card:#1a1a28;--card2:#222236;--ink:#f2f2fa;--dim:#9a9ab5;--acc:#ffb020;--acc2:#ff5470;--ok:#2fd07c;--bad:#ff5470;--line:#2c2c44}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:Cairo,system-ui,Tahoma,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:16px 14px 40px}
+main{width:100%;max-width:430px}
+h1{font-size:30px;font-weight:900;text-align:center;margin:18px 0 4px}
+.sub{color:var(--dim);text-align:center;margin-bottom:18px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:14px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font-family:inherit;font-size:18px;font-weight:700;cursor:pointer;margin-top:12px;background:var(--card2);color:var(--ink);transition:transform .05s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--acc);color:#201400}
+.btn.danger{background:var(--acc2);color:#fff}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--dim)}
+.btn:disabled{opacity:.4;cursor:default}
+input{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px;font-family:inherit;font-size:18px;color:var(--ink);margin-top:12px;text-align:center}
+input:focus{outline:2px solid var(--acc)}
+input.code{direction:ltr;text-transform:uppercase;letter-spacing:10px;font-weight:900;font-size:24px}
+.bigcode{direction:ltr;display:inline-block;background:var(--card2);border:2px dashed var(--acc);border-radius:14px;padding:10px 26px;font-size:38px;font-weight:900;letter-spacing:12px;margin:10px auto;text-align:center}
+.center{text-align:center}
+.row{display:flex;gap:10px}
+.row .btn{margin-top:12px}
+.plist{list-style:none;margin-top:8px}
+.plist li{display:flex;justify-content:space-between;align-items:center;background:var(--card2);border-radius:12px;padding:10px 14px;margin-top:8px;font-size:17px}
+.plist li.off{opacity:.45}
+.badge{background:var(--acc);color:#201400;border-radius:99px;font-size:12px;font-weight:900;padding:2px 10px}
+.badge.spy{background:var(--acc2);color:#fff}
+.packs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pack{background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:8px 16px;font-size:15px;font-weight:700;cursor:pointer;color:var(--ink);font-family:inherit}
+.pack.sel{border-color:var(--acc);color:var(--acc)}
+.secret{font-size:34px;font-weight:900;text-align:center;margin:14px 0}
+.cat{color:var(--acc);text-align:center;font-size:16px;margin-top:4px}
+.timer{font-size:52px;font-weight:900;text-align:center;direction:ltr;margin:10px 0}
+.turn{font-size:22px;font-weight:900;text-align:center;color:var(--acc);margin:8px 0}
+.banner{position:fixed;top:0;left:0;right:0;background:var(--acc2);color:#fff;text-align:center;padding:10px;font-weight:700;z-index:9}
+.toast{position:fixed;bottom:16px;left:16px;right:16px;background:var(--card2);border:1px solid var(--acc);border-radius:14px;padding:14px;z-index:10}
+.toast .nm{font-weight:900;margin-bottom:8px}
+.hidden{display:none!important}
+.dim{color:var(--dim);font-size:14px;text-align:center;margin-top:10px}
+.win{font-size:26px;font-weight:900;text-align:center;margin:8px 0}
+.wordgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.wordgrid .btn{margin-top:0;font-size:16px;padding:12px}
+details{margin-top:16px;color:var(--dim);font-size:15px}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+ol{padding-inline-start:20px;margin-top:8px}
+ol li{margin-top:6px}
+</style>
+</head>
+<body>
+<div class="banner hidden" id="banner">الاتصال انقطع، جاري إعادة المحاولة…</div>
+<div class="toast hidden" id="toast"><div class="nm" id="toastName"></div><div class="row"><button class="btn primary" id="toastOk" type="button">سماح</button><button class="btn danger" id="toastNo" type="button">رفض</button></div></div>
+<main>
+<h1>🕵️ مين الجاسوس</h1>
+<p class="sub">من 3 لـ 4 لاعبين · غرفة بكود · من غير حسابات</p>
+
+<section id="scr-home">
+  <div class="card">
+    <button class="btn primary" id="btnCreate" type="button">إنشاء غرفة</button>
+    <button class="btn" id="btnJoin" type="button">انضمام بكود</button>
+    <div id="resumeBox" class="hidden"><button class="btn ghost" id="btnResume" type="button">كمّل اللعبة اللي فاتت</button></div>
+  </div>
+  <details><summary>إزاي بنلعب؟</summary>
+    <ol>
+      <li>واحد يعمل غرفة ويبعت الكود لصحابه (من 3 لـ 4 لاعبين).</li>
+      <li>الكل يشوف على موبايله كلمة سرية… إلا الجاسوس، يعرف إنه الجاسوس بس.</li>
+      <li>بالدور، كل واحد يقول تلميح كلمة واحدة بصوت عالي من غير ما يقول الكلمة.</li>
+      <li>اتناقشوا، وبعدين صوّتوا جوه اللعبة على مين الجاسوس.</li>
+      <li>لو الجاسوس اتمسك، عنده فرصة أخيرة يخمّن الكلمة ويسرق الفوز.</li>
+      <li>الجاسوس يكسب 2 نقط لو نجا أو خمّن صح، والمواطنين يكسبوا نقطة لو مسكوه.</li>
+    </ol>
+  </details>
+</section>
+
+<section id="scr-name" class="hidden">
+  <div class="card">
+    <p class="center">اسمك في اللعبة</p>
+    <input id="inpName" maxlength="16" placeholder="اكتب اسمك" autocomplete="off">
+    <div id="joinCodeBox" class="hidden"><input class="code" id="inpCode" maxlength="4" placeholder="ABCD" autocomplete="off" inputmode="latin"></div>
+    <button class="btn primary" id="btnGo" type="button">يلا</button>
+    <button class="btn ghost" id="btnBackName" type="button">رجوع</button>
+    <p class="dim" id="connState"></p>
+  </div>
+</section>
+
+<section id="scr-lobby" class="hidden">
+  <div class="card center">
+    <p>كود الغرفة — ابعته لصحابك</p>
+    <div><span class="bigcode" id="lobCode"></span></div>
+    <p class="dim">اللاعبين (<span id="lobCount">0</span>/4)</p>
+    <ul class="plist" id="lobPlayers"></ul>
+  </div>
+  <div class="card" id="packCard">
+    <p class="center" style="font-weight:700">اختار حزمة الكلمات</p>
+    <div class="packs" id="packList"></div>
+    <button class="btn primary" id="btnStart" type="button" disabled>ابدأ الجولة (محتاجين 3 على الأقل)</button>
+  </div>
+  <p class="dim" id="lobWait">مستنيين الهوست يبدأ…</p>
+</section>
+
+<section id="scr-reveal" class="hidden">
+  <div class="card center">
+    <p class="cat" id="revCat"></p>
+    <button class="btn primary" id="btnShow" type="button">اضغط علشان تشوف دورك 👀</button>
+    <div id="revSecret" class="hidden">
+      <div class="secret" id="revWord"></div>
+      <button class="btn ghost" id="btnHide" type="button">خبّي</button>
+      <button class="btn primary" id="btnReady" type="button">تمام، جاهز ✅</button>
+    </div>
+    <p class="dim" id="revCount"></p>
+  </div>
+</section>
+
+<section id="scr-hints" class="hidden">
+  <div class="card center">
+    <p class="cat" id="hintCat"></p>
+    <p class="secret" id="hintWord" style="font-size:24px"></p>
+    <p class="turn" id="hintTurn"></p>
+    <ul class="plist" id="hintOrder"></ul>
+    <button class="btn primary hidden" id="btnTurnDone" type="button">قولت تلميحي ✅</button>
+    <p class="dim">قولوا تلميح كلمة واحدة بصوت عالي، بالدور.</p>
+  </div>
+</section>
+
+<section id="scr-discuss" class="hidden">
+  <div class="card center">
+    <p>اتناقشوا… مين شكله الجاسوس؟ 🤨</p>
+    <div class="timer" id="discTimer">3:00</div>
+    <button class="btn primary hidden" id="btnToVote" type="button">ابدأ التصويت 🗳️</button>
+    <p class="dim" id="discWait">مستنيين الهوست يبدأ التصويت…</p>
+  </div>
+</section>
+
+<section id="scr-vote" class="hidden">
+  <div class="card">
+    <p class="center" style="font-weight:900;font-size:20px">صوّت: مين الجاسوس؟ 🗳️</p>
+    <p class="dim" id="voteNote"></p>
+    <div id="voteBtns"></div>
+    <p class="dim" id="voteCount"></p>
+  </div>
+</section>
+
+<section id="scr-guess" class="hidden">
+  <div class="card center">
+    <p class="win">😱 اتمسكت! خمّن الكلمة علشان تسرق الفوز</p>
+    <div class="timer" id="guessTimer">1:00</div>
+    <div class="wordgrid" id="guessGrid"></div>
+  </div>
+</section>
+
+<section id="scr-waitguess" class="hidden">
+  <div class="card center">
+    <p class="win">الجاسوس اتمسك! 🎉</p>
+    <p class="dim">بيحاول يخمّن الكلمة علشان يسرق الفوز…</p>
+    <div class="timer" id="waitGuessTimer">1:00</div>
+  </div>
+</section>
+
+<section id="scr-result" class="hidden">
+  <div class="card center">
+    <p class="win" id="resTitle"></p>
+    <p id="resDetail"></p>
+    <p class="cat" id="resWord"></p>
+  </div>
+  <div class="card">
+    <p class="center" style="font-weight:700">النقاط 🏆</p>
+    <ul class="plist" id="scoreList"></ul>
+    <button class="btn primary hidden" id="btnNext" type="button">جولة جديدة 🔄</button>
+    <p class="dim" id="resWait">مستنيين الهوست يبدأ جولة جديدة…</p>
+  </div>
+</section>
+</main>
+<script src="peerjs.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
